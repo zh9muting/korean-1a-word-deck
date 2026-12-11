@@ -13,6 +13,7 @@ A single-page flashcard trainer for beginner Korean. It follows *Sejong Korean 1
 - **Memory hooks** link Korean sounds to English or Malay words, for example 나라 → *negara* and 바지 → *baju*.
 - **Source tags.** Every card is marked **Textbook** or **Your notes**.
 - **Audio.** The speaker button reads the word aloud using the device's Korean voice. A Naver Dictionary link is there as a fallback.
+- **Several learners on one device.** Add a learner for each person. Each browser tab or window has its own learner, so up to four (or more) people can study at the same time on one laptop, and their progress stays separate.
 - **Path, Stage drill and Word list** views. Progress is saved in your browser (`localStorage`).
 
 ## Run it

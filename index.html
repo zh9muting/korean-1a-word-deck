@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Korean 1A Word Deck</title>
-<meta name="claude:search" content="A step-by-step spaced-repetition trainer for beginner Korean from Sejong Korean 1A (Hangeul intro to unit 3) plus class notes. It starts with the Hangeul letters, then words built from those letters, then greetings and units 1 to 3, unlocking each stage as the last is learned; every card is marked Textbook or Your notes. You recall first, flip, then grade Again, Hard or Good, with memory hooks and fill-in-the-blank sentences. Looks like a white study card on Korean manuscript grid paper under a deep blue band with a ladder of stages.">
+<meta name="claude:search" content="A step-by-step spaced-repetition trainer for beginner Korean from Sejong Korean 1A (Hangeul intro to unit 3) plus class notes. It starts with the Hangeul letters, then words built from those letters, then greetings and units 1 to 3, unlocking each stage as the last is learned; every card is marked Textbook or Your notes. You recall first, flip, then grade Again, Hard or Good, with memory hooks and fill-in-the-blank sentences. Several learners can study side by side in separate tabs, each with their own saved progress. Looks like a white study card on Korean manuscript grid paper under a deep blue band with a ladder of stages.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap">
 <style>
@@ -65,8 +65,26 @@ button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-v
 .chip[aria-pressed=true]{border-color:var(--blue);background:var(--soft);color:var(--blue);font-weight:700}
 .chip:disabled{opacity:.45;cursor:default}
 @media(max-width:600px){.set{margin-left:0;width:100%}}
+.who{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:15px}
+.who label{font-weight:700}
+.who select,.who input{min-height:44px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:0 10px;font-size:16px}
+.who select{font-weight:700;color:var(--blue);border-color:var(--blue)}
+.who input{width:10em}
+.who .mini{min-height:44px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card)}
+.who .mini.del{color:var(--red)}
+.who .tip{font-size:13px;color:var(--mute)}
+.pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;max-width:660px;margin:0 auto}
+.pick button{min-height:64px;border-radius:14px;border:1.5px solid var(--blue);background:var(--soft);color:var(--blue);font-weight:700;font-size:18px}
 </style>
 <section class="wrap ctl" aria-label="Study controls">
+  <div class="who">
+    <label for="learner">Learner in this tab</label>
+    <select id="learner"></select>
+    <button class="mini" id="addL">+ Add learner</button>
+    <span id="addBox" hidden><input id="newName" maxlength="20" placeholder="Name" aria-label="New learner name"> <button class="mini" id="saveL">Add</button></span>
+    <button class="mini del" id="delL">Remove</button>
+    <span class="tip">Open a new tab or window for each person; each tab keeps its own learner.</span>
+  </div>
   <div class="tabs" role="group" aria-label="Mode">
     <button class="tab" id="mToday" aria-pressed="true">Today's review</button>
     <button class="tab" id="mPath" aria-pressed="false">Path</button>
@@ -569,12 +587,25 @@ SENT.split("\n").forEach((line, i) => {
 
 const INT = [0, 1, 3, 7, 14, 30, 60];
 const today = () => { const n = new Date(); return Math.round(Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) / 864e5); };
-const KEY = "k1a-srs-v2";
-let store = {c: {}, newOn: {}, newPer: 20, mode: "today", cat: 0, open: []};
-try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s && s.c) store = Object.assign(store, s); } catch (e) {}
-if (typeof store.cat !== "number" || store.cat < 0 || store.cat >= STAGES.length) store.cat = 0;
-if (!Array.isArray(store.open)) store.open = [];
+const BASE = "k1a-srs-v2", PKEY = "k1a-learners";
+const readLearners = () => { try { const l = JSON.parse(localStorage.getItem(PKEY) || "null"); if (Array.isArray(l) && l.length) return l; } catch (e) {} return ["Me"]; };
+let learners = readLearners();
+let me = null; try { me = sessionStorage.getItem("k1a-me"); } catch (e) {}
+let chosen = learners.includes(me) || learners.length === 1;
+if (!learners.includes(me)) me = learners[0];
+const keyFor = n => n === "Me" ? BASE : BASE + ":" + n;
+let KEY, store;
+function loadStore() {
+  KEY = keyFor(me);
+  store = {c: {}, newOn: {}, newPer: 20, mode: "today", cat: 0, open: []};
+  try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s && s.c) store = Object.assign(store, s); } catch (e) {}
+  if (typeof store.cat !== "number" || store.cat < 0 || store.cat >= STAGES.length) store.cat = 0;
+  if (!Array.isArray(store.open)) store.open = [];
+  if (!["today","path","drill","list"].includes(store.mode)) store.mode = "today";
+}
+loadStore();
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} };
+const saveLearners = () => { try { localStorage.setItem(PKEY, JSON.stringify(learners)); } catch (e) {} };
 const st = c => store.c[c.id];
 const learned = c => st(c) && st(c).b >= 3;
 const gotOnce = c => st(c) && st(c).b >= 1;
@@ -802,10 +833,55 @@ document.addEventListener("keydown", e => {
   else if (flipped && /^[123]$/.test(e.key)) grade(+e.key - 1);
 });
 
-if (!["today","path","drill","list"].includes(store.mode)) store.mode = "today";
-paintStats();
-if (store.mode === "drill") buildDrill(); else if (store.mode === "today") buildToday();
-render();
+/* ---------- learners ---------- */
+function paintWho() {
+  $("learner").innerHTML = learners.map(n => `<option ${n === me ? "selected" : ""}>${esc(n)}</option>`).join("");
+  $("delL").hidden = learners.length < 2;
+  document.title = "Korean deck · " + me;
+}
+function start() {
+  paintWho(); paintStats();
+  if (!chosen) {
+    setPressed(); $("chips").hidden = true;
+    $("stage").className = "wrap stage";
+    $("stage").innerHTML = `<div class="done"><h2>Who is studying in this tab?</h2><p>Each person picks their own name, so progress never mixes. Use one tab or window per person.</p><div class="pick">${learners.map(n => `<button data-who="${esc(n)}">${esc(n)}</button>`).join("")}</div></div>`;
+    $("stage").querySelectorAll("[data-who]").forEach(b => b.onclick = () => switchTo(b.dataset.who));
+    return;
+  }
+  if (store.mode === "drill") buildDrill(); else if (store.mode === "today") buildToday();
+  render();
+}
+function switchTo(n) {
+  me = n; chosen = true;
+  try { sessionStorage.setItem("k1a-me", n); } catch (e) {}
+  loadStore(); start();
+}
+$("learner").onchange = e => switchTo(e.target.value);
+$("addL").onclick = () => { $("addBox").hidden = false; $("addL").hidden = true; $("newName").focus(); };
+const addLearner = () => {
+  const n = $("newName").value.trim().replace(/\s+/g, " ").slice(0, 20);
+  if (!n) return;
+  learners = readLearners();
+  if (!learners.includes(n)) { learners.push(n); saveLearners(); }
+  $("newName").value = ""; $("addBox").hidden = true; $("addL").hidden = false;
+  switchTo(n);
+};
+$("saveL").onclick = addLearner;
+$("newName").onkeydown = e => { if (e.key === "Enter") addLearner(); if (e.key === "Escape") { $("addBox").hidden = true; $("addL").hidden = false; } };
+let delArmed = false;
+$("delL").onclick = () => {
+  if (learners.length < 2) return;
+  if (!delArmed) { delArmed = true; $("delL").textContent = "Tap again to remove " + me; setTimeout(() => { delArmed = false; $("delL").textContent = "Remove"; }, 4000); return; }
+  delArmed = false; $("delL").textContent = "Remove";
+  try { localStorage.removeItem(KEY); } catch (e) {}
+  learners = readLearners().filter(n => n !== me); if (!learners.length) learners = ["Me"]; saveLearners();
+  switchTo(learners[0]);
+};
+window.addEventListener("storage", e => {
+  if (e.key === PKEY) { learners = readLearners(); if (!learners.includes(me)) learners.push(me); paintWho(); }
+  else if (e.key === KEY) { const keepMode = store.mode, keepCat = store.cat; loadStore(); store.mode = keepMode; store.cat = keepCat; paintStats(); }
+});
+start();
 }
 </script>
 </body>
