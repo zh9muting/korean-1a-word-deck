@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Korean 1A Word Deck</title>
+<meta name="claude:search" content="A step-by-step spaced-repetition trainer for beginner Korean from Sejong Korean 1A (Hangeul intro to unit 3) plus class notes. It starts with the Hangeul letters, then words built from those letters, then greetings and units 1 to 3, unlocking each stage as the last is learned; every card is marked Textbook or Your notes. You recall first, flip, then grade Again, Hard or Good, with memory hooks and fill-in-the-blank sentences. Looks like a white study card on Korean manuscript grid paper under a deep blue band with a ladder of stages.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+/* VOICE everyday study tool, calm and encouraging
+   IDEA a Korean 단어장 index card on 원고지 manuscript-grid paper, with a ladder of lessons like a textbook contents page
+   PICTURE the live card, large and centred; the Path view is a ladder of 12 stages with progress bars
+   COLOUR white paper, ink black, taegeuk blue #0047a0 band, red #cd2e3a accent, warm yellow for notebook-only words
+   TYPE Gowun Batang for Hangul display + Noto Sans KR for everything else
+   LAYOUT blue band with title and today's counts; tabs; card or ladder fills the first screen; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1218);--ink:light-dark(#15171c,#eef0f4);--mute:light-dark(#5b6170,#a7adbb);--blue:light-dark(#0047a0,#4d8fe6);--band:light-dark(#0047a0,#0b2a57);--red:light-dark(#cd2e3a,#f0646e);--card:light-dark(#ffffff,#181c25);--line:light-dark(#e3e6ec,#2a303c);--grid:light-dark(#f3d3d6,#3a2830);--soft:light-dark(#eef3fb,#16213a);--ok:light-dark(#1d7a46,#5fd08d);--warm:light-dark(#fff3d6,#2e2714);--warmink:light-dark(#7a5300,#f2c766)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.kr{font-family:"Gowun Batang","Noto Serif KR",serif}
+button,select{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.wrap{max-width:1040px;margin:0 auto;padding-inline:max(16px,4vw)}
+.src{display:inline-block;font-size:12px;font-weight:700;padding:1px 7px;border-radius:6px;background:var(--soft);color:var(--blue);white-space:nowrap}
+.src.nb{background:var(--warm);color:var(--warmink)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--band);color:#fff;padding-block:22px 20px}
+.top .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 28px;align-items:end}
+.top h1{margin:0;font-size:clamp(28px,4.4vw,42px);line-height:1.05;letter-spacing:-.02em;font-weight:700}
+.top p{margin:6px 0 0;color:#dbe6f7;font-size:15px}
+.stats{display:flex;gap:22px;flex-wrap:wrap}
+.stat b{display:block;font-size:clamp(26px,3.6vw,36px);line-height:1;font-variant-numeric:tabular-nums}
+.stat span{color:#dbe6f7;font-size:13px;white-space:nowrap}
+.bar{grid-column:1/-1;height:8px;background:rgba(255,255,255,.22);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#fff;transition:width .4s}
+@media(max-width:640px){.top .wrap{grid-template-columns:1fr}}
+</style>
+<header class="top"><div class="wrap">
+  <div><h1>Korean 1A word deck</h1><p id="curStage">Letters first, then words, then Units 1–3</p></div>
+  <div class="stats" aria-live="polite">
+    <div class="stat"><b id="sDue">0</b><span>reviews due</span></div>
+    <div class="stat"><b id="sNew">0</b><span>new left today</span></div>
+    <div class="stat"><b id="sLearned">0</b><span id="sOf">learned</span></div>
+  </div>
+  <div class="bar" aria-hidden="true"><i id="learnedBar"></i></div>
+</div></header>
+
+<style>
+.ctl{padding-block:16px 6px;display:grid;gap:12px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.tab{min-height:44px;padding:0 16px;border:1.5px solid var(--line);background:var(--card);border-radius:22px;font-weight:500}
+.tab[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.set{margin-left:auto;display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mute)}
+.set select{min-height:44px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);padding:0 10px;font-size:16px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
+.chip{flex:none;min-height:40px;padding:0 14px;border-radius:20px;border:1.5px solid var(--line);background:var(--card);font-size:14px;white-space:nowrap}
+.chip small{color:var(--mute);margin-left:4px;font-variant-numeric:tabular-nums}
+.chip[aria-pressed=true]{border-color:var(--blue);background:var(--soft);color:var(--blue);font-weight:700}
+.chip:disabled{opacity:.45;cursor:default}
+@media(max-width:600px){.set{margin-left:0;width:100%}}
+</style>
+<section class="wrap ctl" aria-label="Study controls">
+  <div class="tabs" role="group" aria-label="Mode">
+    <button class="tab" id="mToday" aria-pressed="true">Today's review</button>
+    <button class="tab" id="mPath" aria-pressed="false">Path</button>
+    <button class="tab" id="mDrill" aria-pressed="false">Stage drill</button>
+    <button class="tab" id="mList" aria-pressed="false">Word list</button>
+    <label class="set" for="newPer">New per day
+      <select id="newPer"><option>10</option><option>15</option><option selected>20</option><option>30</option><option>50</option><option value="999">All</option></select>
+    </label>
+  </div>
+  <div class="chips" id="chips" role="group" aria-label="Stage" hidden></div>
+</section>
+
+<style>
+.stage{padding-block:8px 28px}
+.card{position:relative;margin:0 auto;max-width:660px;min-height:min(54svh,420px);background:var(--card);border:1.5px solid var(--line);border-radius:18px;box-shadow:0 14px 30px -22px rgba(0,30,80,.45);display:grid;place-items:center;text-align:center;padding:60px 22px 52px;cursor:pointer;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:44px 44px;background-position:-1px -1px;overflow:hidden}
+.card::before{content:"";position:absolute;inset:0;background:linear-gradient(var(--card),color-mix(in srgb,var(--card) 72%,transparent) 40%,color-mix(in srgb,var(--card) 72%,transparent) 60%,var(--card));pointer-events:none}
+.card>*{position:relative}
+.tag,.cnt{position:absolute;top:12px;font-size:13px;color:var(--mute);background:var(--card);padding:2px 6px;border-radius:8px;display:flex;gap:6px;align-items:center;max-width:62%}
+.tag{left:12px}.cnt{right:12px;font-variant-numeric:tabular-nums}
+.tag span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ask{font-size:14px;color:var(--red);font-weight:700;margin-bottom:6px}
+.front{font-size:clamp(40px,9vw,74px);line-height:1.1;font-weight:700;overflow-wrap:anywhere}
+.front.letter{font-size:clamp(72px,16vw,120px);font-family:"Noto Sans KR",sans-serif;font-weight:500}
+.front.en{font-family:"Noto Sans KR",sans-serif;font-size:clamp(24px,5.2vw,40px);font-weight:500}
+.front.sent{font-size:clamp(26px,5.6vw,40px);line-height:1.35}
+.gap{display:inline-block;min-width:2.4em;border-bottom:3px solid var(--red);color:transparent}
+.fill{color:var(--blue);border-bottom:3px solid var(--blue)}
+.gloss{margin-top:8px;font-size:16px;color:var(--mute)}
+.back{margin-top:16px;padding-top:14px;border-top:2px solid var(--red);font-size:clamp(20px,3.8vw,28px);line-height:1.3;color:var(--blue);font-weight:700;min-width:60%}
+.back.kr{font-size:clamp(34px,7vw,56px)}
+.hook{margin:12px auto 0;max-width:460px;background:var(--warm);border-radius:10px;padding:8px 12px;font-size:15px;line-height:1.45;color:var(--ink);text-align:left}
+.hook b{color:var(--red)}
+.hint{position:absolute;bottom:14px;left:0;right:0;font-size:14px;color:var(--mute)}
+.say{position:absolute;bottom:10px;right:12px;width:44px;height:44px;border-radius:22px;border:1.5px solid var(--line);background:var(--card);display:grid;place-items:center}
+.say{color:var(--blue);border-color:var(--blue)}
+.say svg{width:20px;height:20px}
+.say.on{background:var(--blue);color:#fff;box-shadow:0 0 0 6px color-mix(in srgb,var(--blue) 25%,transparent);animation:pulse 1s ease-in-out infinite}
+.say.off{border-color:var(--red);color:var(--red)}
+@keyframes pulse{50%{box-shadow:0 0 0 12px color-mix(in srgb,var(--blue) 10%,transparent)}}
+.nv{position:absolute;bottom:10px;left:12px;min-height:44px;display:inline-flex;align-items:center;padding:0 12px;border-radius:22px;border:1.5px solid var(--line);background:var(--card);color:var(--blue);font-size:14px;font-weight:500;text-decoration:none}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);max-width:min(560px,calc(100vw - 32px));background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:12px;font-size:15px;line-height:1.45;box-shadow:0 10px 30px -10px rgba(0,0,0,.5);z-index:9}
+.toast a{color:inherit;font-weight:700}
+.acts{max-width:660px;margin:16px auto 0;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.btn{min-height:56px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);font-weight:700;font-size:16px;line-height:1.15;padding:0 12px}
+.btn small{display:block;font-weight:400;font-size:12px;opacity:.8;margin-top:2px}
+.btn.again{border-color:var(--red);color:var(--red)}
+.btn.hard{border-color:var(--ink)}
+.btn.good{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.flip{grid-column:1/-1;background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.note{max-width:660px;margin:12px auto 0;font-size:14px;color:var(--mute);text-align:center}
+.done{max-width:660px;margin:0 auto;text-align:center;padding:44px 20px;border:1.5px dashed var(--line);border-radius:18px}
+.done h2{margin:0 0 6px;font-size:32px;line-height:1.1}
+.done p{margin:0 0 18px;color:var(--mute)}
+</style>
+<main class="wrap stage" id="stage" aria-live="polite"></main>
+
+<style>
+.path{max-width:760px;margin:0 auto;list-style:none;padding:0;counter-reset:s}
+.step{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.num{width:44px;height:44px;border-radius:22px;display:grid;place-items:center;font-weight:700;border:2px solid var(--line);color:var(--mute);font-variant-numeric:tabular-nums}
+.step.on .num{border-color:var(--blue);color:var(--blue)}
+.step.cur .num{background:var(--blue);border-color:var(--blue);color:#fff}
+.step.done .num{background:var(--ok);border-color:var(--ok);color:#fff}
+.step h3{margin:0;font-size:17px;line-height:1.25}
+.step p{margin:2px 0 6px;font-size:14px;color:var(--mute)}
+.pbar{height:8px;border-radius:5px;background:var(--line);overflow:hidden;display:flex}
+.pbar i{display:block;height:100%}
+.pbar .l{background:var(--ok)}.pbar .s{background:var(--blue);opacity:.55}
+.meta{font-size:13px;color:var(--mute);margin-top:4px;display:flex;gap:10px;flex-wrap:wrap}
+.step .go{min-height:44px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-weight:500;white-space:nowrap}
+.step.locked h3,.step.locked p{opacity:.6}
+.legend{max-width:760px;margin:0 auto 6px;font-size:14px;color:var(--mute);display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+@media(max-width:560px){.step{grid-template-columns:44px minmax(0,1fr)}.step .go{grid-column:2;justify-self:start}}
+.list .find{width:100%;max-width:420px;min-height:46px;font:16px "Noto Sans KR",sans-serif;padding:0 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);margin-bottom:10px}
+.list h3{margin:22px 0 6px;font-size:18px;color:var(--blue)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:0 18px}
+.row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--line)}
+.row .w{font-size:20px;font-weight:700}
+.row .m{font-size:14px;color:var(--mute)}
+.row .s{font-size:12px;white-space:nowrap;color:var(--mute)}
+.row .s.l{color:var(--ok)}
+.row .h{grid-column:1/-1;font-size:13px;color:var(--mute)}
+.reset{margin-top:24px;min-height:44px;padding:0 16px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--red)}
+.how{border-top:1px solid var(--line);padding-block:22px 40px}
+.how h2{font-size:20px;margin:0 0 10px}
+.how ol{margin:0;padding-left:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:8px 28px;font-size:15px;color:var(--mute)}
+.how li b{color:var(--ink)}
+</style>
+<section class="wrap how" aria-label="How this deck works">
+  <h2>How this deck helps you remember</h2>
+  <ol>
+    <li><b>Letters before words.</b> Each stage adds a few letters plus words you can now read; the next stage opens when you have answered 80% of this one correctly once.</li>
+    <li><b>Recall before you flip.</b> Self-testing beats rereading by a wide margin.</li>
+    <li><b>Spaced reviews.</b> Good pushes a card to 1, 3, 7, 14, 30 then 60 days later; Again brings it back in a few cards.</li>
+    <li><b>Produce the Korean.</b> Once a word sticks, the card shows English first so you must say the Korean.</li>
+    <li><b>Know your source.</b> <span class="src">Textbook</span> words are from Sejong Korean 1A; <span class="src nb">Your notes</span> words appear only in your notebook.</li>
+    <li><b>Mixed reviews.</b> Today's review shuffles everything that is due, from every stage you have opened.</li>
+  </ol>
+</section>
+
+<script>
+{
+/* each line: kr|meaning|hook   ·   a leading * marks words found only in the notebook, not the textbook */
+const STAGES = [
+["Basic vowels", "Textbook intro 1-1 · ㅏ ㅓ ㅗ ㅜ ㅡ ㅣ ㅐ ㅔ", `ㅏ|a, as in 아|A person ㅣ with the sky dot on the right
+ㅓ|eo (like "uh"), as in 어|The sky dot on the left of the person
+ㅗ|o, as in 오|The sky dot above the earth line
+ㅜ|u (oo), as in 우|The sky dot below the earth line
+ㅡ|eu, as in 으|The flat earth line
+ㅣ|i (ee), as in 이|A person standing up
+ㅐ|ae (e as in "bed"), as in 애|
+ㅔ|e (e as in "bed"), as in 에|Sounds almost the same as ㅐ
+ㅇ (at the start)|Silent: fills the empty consonant spot|Vowels never stand alone: 아, not ㅏ
+이|Two (also: tooth)|Two teeth: ii
+오|Five|Hold up five fingers in an O
+아이|Child|"Ai!" cries the child
+오이|Cucumber|"Oi! Don't eat my cucumber!"`],
+["Basic consonants", "Textbook intro 1-2 · ㄱ ㄴ ㄷ ㄹ ㅁ ㅂ ㅅ ㅇ ㅈ ㅎ", `ㄱ|g / k · name 기역|Shape of the tongue touching the back of the mouth
+ㄴ|n · name 니은|Shape of the tongue touching the upper gums
+ㄷ|d / t · name 디귿|ㄴ + one stroke
+ㄹ|r / l · name 리을|
+ㅁ|m · name 미음|Shape of the closed mouth
+ㅂ|b / p · name 비읍|ㅁ + strokes
+ㅅ|s · name 시옷|Shape of a tooth
+ㅇ|silent at the start, ng at the end · name 이응|Shape of the throat
+ㅈ|j · name 지읒|ㅅ + one stroke
+ㅎ|h · name 히읗|ㅇ + strokes
+소|Cow|"So big!" says the cow
+가게|Shop / store|A gadget store
+모자|Hat / cap|Your mojo is in your hat
+나무|Tree|Name the tree
+허리|Waist|Hurry! Tighten your waist belt
+아버지|Father|
+어머니|Mother|
+노래|Song|"No rain" song
+구두|Dress shoes|Good shoes = 구두
+바지|Trousers / pants|Like Malay "baju", but for legs
+나라|Country|Sounds like Malay "negara"
+*이마|Forehead|The imam's forehead touches the mat
+*이모|Aunt (mother's sister)|Your emo aunt
+*미로|Maze|A mirror maze
+*가로|Width|
+*고구마|Sweet potato|
+*다리|Leg (also: bridge)|Walk dari (from) here on your legs over the bridge
+*도로|Road|The door opens onto the road
+*바다|Sea|A badai (storm) at sea
+*보라|Purple|A purple Bora Bora sunset
+*사자|Lion|Saja (just) a lion, no big deal
+*시소|Seesaw|Sounds just like "seesaw"
+*자두|Plum|
+*조개|Clam / shellfish|A clam out jogging
+*나비|Butterfly|"Nah, bee!" It's a butterfly
+*새우|Shrimp|Shrimp with sayur
+*개미|Ant|A game for ants`],
+["Combined vowels", "Textbook intro 2-1 · ㅑ ㅕ ㅛ ㅠ ㅒ ㅖ ㅘ ㅙ ㅚ ㅝ ㅞ ㅟ ㅢ", `ㅑ|ya|ㅏ with an extra stroke adds a "y"
+ㅕ|yeo|
+ㅛ|yo|
+ㅠ|yu|
+ㅒ|yae|
+ㅖ|ye|
+ㅘ|wa (ㅗ + ㅏ)|
+ㅙ|wae (ㅗ + ㅐ)|
+ㅚ|oe (sounds like "we")|
+ㅝ|wo (ㅜ + ㅓ)|
+ㅞ|we (ㅜ + ㅔ)|
+ㅟ|wi|
+ㅢ|ui (ㅡ + ㅣ)|
+왜|Why?|"Wae?" sounds like "why"
+회사|Company|"Hoi, sir!" at the company
+우유|Milk|"Ooh, you want milk?"
+과자|Snack|
+의자|Chair|We sit (의) on a chair
+더워요|It's hot|
+*야구|Baseball|"Yahoo!" Home run
+*야자|Palm tree|
+*여우|Fox|"Yeo-u, you sly fox"
+*혀|Tongue|Stick your tongue out: "hyeo"
+*귀|Ear|
+*쥐|Mouse|
+*뇌|Brain|`],
+["Strong consonants", "Textbook intro 2-2 · ㅊ ㅋ ㅌ ㅍ (puff of air) · ㄲ ㄸ ㅃ ㅆ ㅉ (tensed)", `ㅊ|ch, with a puff of air · name 치읓|ㅈ + one stroke
+ㅋ|k, with a puff of air · name 키읔|ㄱ + one stroke
+ㅌ|t, with a puff of air · name 티읕|ㄷ + one stroke
+ㅍ|p, with a puff of air · name 피읖|
+ㄲ|kk, tensed (strong, no air) · name 쌍기역|ㄱ written twice
+ㄸ|tt, tensed · name 쌍디귿|ㄷ written twice
+ㅃ|pp, tensed · name 쌍비읍|ㅂ written twice
+ㅆ|ss, tensed · name 쌍시옷|ㅅ written twice
+ㅉ|jj, tensed · name 쌍지읒|ㅈ written twice
+차|Car (also: tea)|
+꼬리|Tail|A curly tail
+카드|Card|Loanword: card
+찌개|Stew|
+포도|Grape|
+오빠|Older brother (said by a female)|
+코|Nose|
+파티|Party|Loanword: party
+토끼|Rabbit|
+기차표|Train ticket|기차 = train + 표 = ticket
+코끼리|Elephant|코 = nose, the long-nosed animal
+피아노|Piano|Loanword: piano
+*기타|Guitar|Loanword: guitar
+*토마토|Tomato|Loanword: tomato
+*스키|Ski|Loanword: ski
+*치마|Skirt|
+*고추|Chili pepper|"Go-chu!" Chili makes you sneeze
+*호주|Australia|
+*모스크|Mosque|Loanword: mosque
+*기도실|Prayer room (surau)|기도 = prayer + 실 = room
+*기도하다|To pray|
+*아빠|Dad|
+*허리띠|Belt|허리 = waist + 띠 = band
+*뜨다|To float|
+*뿌리|Root|
+*씨|Seed|Same spelling as 씨 (Mr./Ms.)
+*쓰다|To write|`],
+["Final consonants (받침)", "Textbook intro 3 · 7 final sounds", `약 · 밖 · 부엌|Final ㄱ ㄲ ㅋ all sound [ㄱ] k|
+눈 · 문 · 손|Final ㄴ sounds [ㄴ] n|Tongue touches the upper gums
+곧 · 밑 · 옷 · 낮 · 빛|Final ㄷ ㅌ ㅅ ㅆ ㅈ ㅊ ㅎ all sound [ㄷ] t|Seven letters, one sound
+달 · 물 · 불|Final ㄹ sounds [ㄹ] l|
+곰 · 봄 · 땀|Final ㅁ sounds [ㅁ] m|Lips closed
+밥 · 집 · 옆|Final ㅂ ㅍ sound [ㅂ] p|Lips closed
+공 · 병 · 빵|Final ㅇ sounds [ㅇ] ng|
+책|Book|"Check the book"
+돈|Money|Don's money
+빗|Comb|
+꽃|Flower|
+삼|Three|
+숲|Forest|
+밖|Outside|The back yard is outside
+겉|Outside / surface|
+낮|Daytime|
+물|Water|A pool of water: mool
+입|Mouth|Sounds like "lip"
+방|Room|Bang the room door
+약|Medicine|
+부엌|Kitchen|
+눈|Eye (also: snow)|The noon sun in your eyes
+문|Door|
+손|Hand|Your son holds your hand
+곧|Soon|
+밑|Under / bottom|
+옷|Clothes|
+빛|Light|
+달|Moon|A doll on the moon
+불|Fire|
+곰|Bear|Gummy bear
+봄|Spring (season)|Spring flowers go "boom!"
+땀|Sweat|
+밥|Rice / meal|
+집|House|Zip up the house
+옆|Side / next to|
+공|Ball|A gong-shaped ball
+병|Bottle|
+빵|Bread|"Pang!" Bread pops from the toaster
+가방|Bag|
+우산|Umbrella|
+*수박|Watermelon|
+*낚시|Fishing|
+*버섯|Mushroom|
+*컵|Cup|Loanword: cup
+*숟가락|Spoon|
+*무릎|Knee|
+*잎|Leaf|
+*그림|Picture / drawing|
+*사슴|Deer|
+*발|Foot|A ball at your foot
+*말|Horse|A horse at the mall
+*딸기|Strawberry|
+*김|Seaweed (gim)|
+*산|Mountain|`],
+["Double finals & linking", "Mostly your notes · read one of two final consonants; finals slide into the next vowel", `*닭 · 읽다|Final ㄺ: read only ㄱ → [닥]|
+*값 · 없다|Final ㅄ: read only ㅂ → [갑]|
+*앉다 · 많다|Final ㄵ ㄶ: read only ㄴ|
+*좋아요|ㅎ goes silent before ㅇ → [조아요]|
+맞아요|That's right → [마자요]|Linking: the final ㅈ moves to 아
+한국어|Korean language → [한구거]|Linking: 국 + 어 → 구거
+*닭|Chicken [닥]|
+*값|Price [갑]|A gap in the price
+*없다|There isn't / not have|
+*앉다|To sit [안따]|"An-da, sit down"
+*얹다|To put on top|
+*많다|To be many [만타]|Man, so many!
+*끓다|To boil|
+*끊다|To cut off|
+*싫어요|I don't like it [시러요]|
+*읽어요|Read [일거요]|
+*밝아요|It's bright [발가요]|
+*짧아요|It's short [짤바요]|
+*밟아요|Step on [발바요]|
+*맛있어요|It's delicious|
+*웃어요|Smile|
+*입어요|Wear (clothes)|
+*졸업|Graduation|
+*음악|Music|`],
+["Hangeul & culture", "Textbook intro + your Class 1 notes", `한글|Hangeul, the Korean alphabet|Created in 1443 by King Sejong (Joseon Dynasty)
+훈민정음|Hunminjeongeum, Hangeul's original name|"The correct sounds to teach the people"
+세종대왕|King Sejong the Great|
+하늘|Sky|The dot in vowels stands for the sky
+땅|Earth / ground|The line ㅡ stands for the earth
+사람|Person|The line ㅣ stands for a person
+한복|Hanbok, traditional clothes|한 = Korean + 복 = clothes
+*무궁화|Mugunghwa, Korea's national flower|
+*태극기|Taegeukgi, the Korean flag|
+*한반도|Hanbando, the Korean Peninsula|
+*아리랑|Arirang, a famous folk song|
+*불고기|Bulgogi, grilled marinated beef|불 = fire + 고기 = meat
+*김치|Kimchi|
+*비빔밥|Bibimbap, mixed rice|비빔 = mixed + 밥 = rice
+*나물|Seasoned vegetables / herbs|
+*초가집|Straw-roofed house|초가 = straw roof + 집 = house
+*기와집|Tile-roofed house (royals, nobles)|기와 = roof tile
+*광화문|Gwanghwamun, the palace gate|문 = gate / door`],
+["Greetings & classroom", "Textbook intro III–IV", `안녕하세요|Hello (polite)|
+안녕하십니까|Hello (very formal)|
+안녕|Hi / bye (casual)|
+안녕히 가세요|Goodbye (to someone LEAVING)|가다 = go, so "go in peace"
+안녕히 계세요|Goodbye (to someone STAYING)|계시다 = stay, so "stay in peace"
+미안합니다|I'm sorry|
+죄송합니다|I'm sorry (more formal)|
+고맙습니다|Thank you|
+감사합니다|Thank you (more formal)|
+보세요|Look|
+들으세요|Listen|
+따라 하세요|Repeat after me|
+읽으세요|Read|
+쓰세요|Write|
+책을 펴세요|Open your book|
+질문 있어요?|Any questions?|
+대답하세요|Please answer|
+알겠어요|I understand|
+모르겠어요|I don't understand|
+네|Yes|
+아니요|No|`],
+["Unit 1 · Hi, I'm Anna", "Textbook Unit 1 · countries, jobs, 이에요/예요, 은/는", `직업|Job|
+인사|Greeting|
+자기소개|Self-introduction|
+만나서 반갑습니다|Nice to meet you|
+한국 사람|Korean (person)|
+캐나다 사람|Canadian|
+베트남 사람|Vietnamese|
+미국 사람|American|
+프랑스 사람|French|
+태국 사람|Thai|
+인도네시아 사람|Indonesian|
+중국 사람|Chinese|
+일본 사람|Japanese|
+러시아 사람|Russian|
+케냐 사람|Kenyan|
+*말레이시아 사람|Malaysian|
+회사원|Office worker|회사 = company + 원 = member
+대학생|University student|
+학생|Student|
+의사|Doctor|사 like "sakit": the doctor treats the sick. Chair is 의자
+경찰|Police officer|
+선생님|Teacher|
+가수|Singer|
+요리사|Chef / cook|"Yo, recipe!"
+저|I / me (polite)|저는 or 제가, never 저가
+제|My (polite)|제 이름 = my name
+씨|Mr. / Ms. (after a name)|
+이름|Name|
+친구|Friend|
+동생|Younger sibling|
+언니|Older sister (said by a female)|
+누구|Who|누구 + 가 → 누가
+뭐|What|
+책|Book|
+공책|Notebook (paper)|공 + 책 = blank book
+커피|Coffee|`],
+["Unit 2 · Phone numbers", "Textbook Unit 2 · Sino-Korean numbers, counters, 이/가, 이/가 아니에요", `영 / 공|Zero (공 in phone numbers)|
+일|1|
+사|4|
+육|6|
+칠|7|
+팔|8 (also: arm)|
+구|9|
+십|10|
+백|100|
+한자어|Sino-Korean word|
+수|Number|
+층|Floor (counter)|
+월|Month (counter)|June = 유월, October = 시월
+쪽|Page (counter)|
+번|Number (bus, phone)|
+호|Room number (counter)|
+원|Won (Korean money)|
+몇|How many / what number|
+얼마|How much (price)|
+전화번호|Phone number|
+무슨|What kind of / which|
+카페|Café|
+식당|Restaurant|
+영화관|Cinema|
+노래방|Karaoke room|노래 = song + 방 = room
+PC방|Internet café|
+지하|Basement|
+형|Older brother (said by a male)|
+교실|Classroom|
+주스|Juice|
+컴퓨터|Computer|
+텔레비전|Television|
+남자|Man / male|
+남자 친구|Boyfriend|남자 + 친구
+이메일|Email|
+주소|Address|
+세종학당|King Sejong Institute|`],
+["Unit 3 · Objects & location", "Textbook Unit 3 · 이/그/저, 에 있다/없다", `물건|Thing / item|
+책상|Desk|책 = book + 상 = table
+필통|Pencil case|Fill the tong with pencils
+시계|Clock / watch|
+핸드폰|Mobile phone|"Hand phone"
+펜|Pen|
+침대|Bed|
+칠판|Blackboard|A chill pan on the wall
+위치|Location|
+앞|Front|
+뒤|Back / behind|
+위|On / above|"We" are on top
+아래|Under / below|
+오른쪽|Right side|
+왼쪽|Left side|
+사이|Between|Sigh, stuck between two chairs
+안|Inside|
+있어요|There is / is (at a place)|
+없어요|There isn't / is not (at a place)|
+어디|Where|"Uh, dee-where?"
+무엇|What (more formal)|
+그럼|Then / in that case|
+학교|School|
+이 책|This book (near me)|
+그 책|That book (near you)|
+저 책|That book (over there)|
+*공원|Park|
+*마트|Mart / supermarket|
+*라면|Ramyeon (instant noodles)|
+*과일|Fruit|
+*아이스크림|Ice cream|
+*행복|Happiness|`],
+["Dates & question words", "Your notes (last class) · 오늘은 몇 월 며칠이에요?", `*오늘|Today|"Oh, Noel today!"
+*내일|Tomorrow|
+*어제|Yesterday|
+*언제|When|
+*생일|Birthday|
+*며칠|What date (day of month)|
+*몇 월|What month|
+*요일|Day of the week|
+*무슨 요일|What day of the week|`]
+];
+
+/* sentences: text with ___|answer|English|why|stage index|* if notebook-only (order kept so saved progress still matches) */
+const SENT = `저는 학생___.|이에요|I am a student.|학생 ends in a consonant, so it takes 이에요.|8|
+저는 의사___.|예요|I am a doctor.|의사 ends in a vowel, so it takes 예요.|8|
+저는 말레이시아 ___이에요.|사람|I am Malaysian.|Country + 사람 = nationality.|8|*
+선생님___ 한국 사람이에요.|은|The teacher is Korean.|Consonant → 은.|8|
+친구___ 한국어를 배워요.|는|My friend learns Korean.|Vowel → 는.|8|*
+이름___ 뭐예요?|이|What is your name?|Consonant → 이.|9|
+전화번호___ 뭐예요?|가|What is your phone number?|Vowel → 가.|9|
+가: 안나 씨가 누구예요? 나: ___ 안나예요.|제가|"Who is Anna?" "I am Anna."|저 + 가 → 제가 (never 저가).|9|
+___ 이름은 마리예요.|제|My name is Mari.|제 = my.|8|
+아니요. 동생___ 아니에요. 형이에요.|이|No, not my younger sibling. My older brother.|Consonant → 이 아니에요.|9|
+아니요. 203호___ 아니에요. 204호예요.|가|No, not room 203. It's room 204.|호 ends in a vowel → 가 아니에요.|9|
+아니요. 물이 아니에요. 주스___.|예요|No, it's not water. It's juice.|주스 ends in a vowel → 예요.|9|
+책이 책상 위___ 있어요.|에|The book is on the desk.|에 marks the place.|10|
+수지 씨가 집에 ___. 학교에 있어요.|없어요|Suji isn't at home. She's at school.|없어요 = is not there.|10|
+칠판이 교실에 ___.|있어요|There is a blackboard in the classroom.|있어요 = there is.|10|
+제 방이에요. 시계는 ___.|없어요|It's my room. There's no clock.||10|
+가방이 의자 ___에 있어요. (behind)|뒤|The bag is behind the chair.||10|
+필통이 책상 ___에 있어요. (on top)|위|The pencil case is on the desk.||10|
+가방이 의자 ___에 있어요. (between)|사이|The bag is between the chairs.||10|
+제 가방은 책상 ___에 있어요. (next to)|옆|My bag is next to the desk.||10|
+___ 사람은 누구예요? (near me)|이|Who is this person?|이 = near the speaker.|10|
+___ 가방은 마리 씨 가방이에요. (near you)|그|That bag is Mari's.|그 = near the listener.|10|
+___ 핸드폰은 주노 씨 핸드폰이에요? (over there)|저|Is that phone over there Juno's?|저 = far from both.|10|
+가: 몇 층이에요? 나: 육 ___이에요.|층|"Which floor?" "The 6th floor."||9|
+가: 얼마예요? 나: 구백오십 ___이에요.|원|"How much?" "950 won."||9|
+가: 몇 월이에요? 나: ___이에요. (June)|유월|"What month?" "June."|육월 → 유월.|11|*
+오늘은 몇 월 ___이에요?|며칠|What month and date is it today?||11|*
+오늘은 ___ 요일이에요?|무슨|What day of the week is it today?||11|*
+카페가 ___예요? 4층이에요.|어디|"Where is the café?" "4th floor."||9|
+안녕히 ___. (you are leaving; teacher stays)|계세요|Goodbye (to the one staying).||7|
+만나서 ___.|반갑습니다|Nice to meet you.||8|
+010-1640-2953, ___? 네. 맞아요.|맞아요|"Is that right?" "Yes, it's right."||9|`;
+
+const CARDS = [], seen = new Set();
+STAGES.forEach(([name, desc, lines], si) => {
+  for (const line of lines.split("\n")) {
+    let [kr, en, hook] = line.split("|");
+    if (!kr) continue;
+    const nb = kr.startsWith("*"); if (nb) kr = kr.slice(1);
+    if (seen.has(kr)) continue; seen.add(kr);
+    const letter = /^[ㄱ-ㅣ]$/.test(kr) || /^ㅇ \(/.test(kr);
+    CARDS.push({id: "w:" + kr, t: letter ? "l" : "w", kr, en, hook: hook || "", stage: si, nb});
+  }
+});
+SENT.split("\n").forEach((line, i) => {
+  const [s, a, en, note, stg, star] = line.split("|");
+  CARDS.push({id: "s:" + i + ":" + a, t: "s", s, kr: a, en, hook: note || "", stage: +stg, nb: star === "*"});
+});
+
+const INT = [0, 1, 3, 7, 14, 30, 60];
+const today = () => { const n = new Date(); return Math.round(Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) / 864e5); };
+const KEY = "k1a-srs-v2";
+let store = {c: {}, newOn: {}, newPer: 20, mode: "today", cat: 0, open: []};
+try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s && s.c) store = Object.assign(store, s); } catch (e) {}
+if (typeof store.cat !== "number" || store.cat < 0 || store.cat >= STAGES.length) store.cat = 0;
+if (!Array.isArray(store.open)) store.open = [];
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} };
+const st = c => store.c[c.id];
+const learned = c => st(c) && st(c).b >= 3;
+const gotOnce = c => st(c) && st(c).b >= 1;
+const isDue = c => st(c) && st(c).d <= today();
+const newToday = () => store.newOn[today()] || 0;
+const newLeft = () => store.newPer >= 999 ? 99999 : Math.max(0, store.newPer - newToday());
+const inStage = i => CARDS.filter(c => c.stage === i);
+const stageGot = i => { const cs = inStage(i); return cs.filter(gotOnce).length / cs.length; };
+const unlocked = i => i === 0 || store.open.includes(i) || stageGot(i - 1) >= 0.8;
+const current = () => { for (let i = 0; i < STAGES.length; i++) if (unlocked(i) && inStage(i).some(c => !st(c))) return i; return -1; };
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const srcTag = c => c.nb ? '<span class="src nb">Your notes</span>' : '<span class="src">Textbook</span>';
+const canSay = "speechSynthesis" in window;
+let koVoice = null;
+const pickVoice = () => { try { const vs = speechSynthesis.getVoices(); koVoice = vs.find(v => /^ko(-|_|$)/i.test(v.lang)) || null; } catch (e) {} };
+if (canSay) { pickVoice(); try { speechSynthesis.onvoiceschanged = pickVoice; } catch (e) {} }
+const naver = t => "https://korean.dict.naver.com/koendict/#/search?query=" + encodeURIComponent(t);
+const clean = t => t.replace(/\[.*?\]|\(.*?\)/g, "").trim();
+let toastT;
+function toast(html) {
+  let el = document.getElementById("toast");
+  if (!el) { el = document.createElement("div"); el.id = "toast"; el.className = "toast"; el.setAttribute("role", "status"); document.body.appendChild(el); }
+  el.innerHTML = html; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, 7000);
+}
+const light = s => { const b = document.getElementById("say"); if (!b) return; b.classList.remove("on", "off"); if (s) b.classList.add(s); };
+const say = t => {
+  const text = clean(t);
+  if (!canSay) { light("off"); toast(`This browser can't speak. <a href="${naver(text)}" target="_blank" rel="noopener">Hear it on Naver ↗</a>`); return; }
+  pickVoice();
+  if (!koVoice) { light("off"); toast(`No Korean voice is installed on this device, so it stays silent. Add Korean speech in your device's language settings, or <a href="${naver(text)}" target="_blank" rel="noopener">hear it on Naver ↗</a>`); return; }
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text); u.voice = koVoice; u.lang = koVoice.lang; u.rate = .85;
+    u.onstart = () => light("on"); u.onend = () => light(""); u.onerror = () => { light("off"); toast(`The browser blocked the audio. <a href="${naver(text)}" target="_blank" rel="noopener">Hear it on Naver ↗</a>`); };
+    setTimeout(() => { try { speechSynthesis.resume(); speechSynthesis.speak(u); } catch (e) {} }, 60);
+  } catch (e) { toast(`Audio didn't start. <a href="${naver(text)}" target="_blank" rel="noopener">Hear it on Naver ↗</a>`); }
+};
+const SPK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+const inDays = n => n <= 0 ? "today" : n === 1 ? "tomorrow" : "in " + n + " days";
+
+function paintStats() {
+  const n = CARDS.filter(learned).length, cur = current();
+  $("sDue").textContent = CARDS.filter(isDue).length;
+  const avail = CARDS.filter(c => !st(c) && unlocked(c.stage)).length;
+  $("sNew").textContent = Math.min(newLeft(), avail);
+  $("sLearned").textContent = n;
+  $("sOf").textContent = "of " + CARDS.length + " learned";
+  $("learnedBar").style.width = (100 * n / CARDS.length) + "%";
+  $("curStage").textContent = cur < 0 ? "All open stages started · keep up with reviews" : "Now on stage " + (cur + 1) + " of " + STAGES.length + ": " + STAGES[cur][0];
+}
+function paintChips() {
+  const show = store.mode === "drill" || store.mode === "list";
+  $("chips").hidden = !show;
+  if (!show) return;
+  const opts = store.mode === "list" ? [-1].concat(STAGES.map((_, i) => i)) : STAGES.map((_, i) => i);
+  $("chips").innerHTML = opts.map(i => {
+    const cs = i < 0 ? CARDS : inStage(i);
+    const name = i < 0 ? "All" : (i + 1) + ". " + STAGES[i][0];
+    const lock = store.mode === "drill" && i >= 0 && !unlocked(i);
+    return `<button class="chip" data-cat="${i}" aria-pressed="${store.cat === i}" ${lock ? "disabled" : ""}>${lock ? "🔒 " : ""}${esc(name)}<small>${cs.filter(learned).length}/${cs.length}</small></button>`;
+  }).join("");
+}
+function setPressed() {
+  for (const [id, m] of [["mToday","today"],["mPath","path"],["mDrill","drill"],["mList","list"]]) $(id).setAttribute("aria-pressed", store.mode === m);
+  $("newPer").value = String(store.newPer);
+}
+
+/* ---------- queues ---------- */
+let queue = [], flipped = false, total = 0;
+function buildToday() {
+  const due = CARDS.filter(isDue);
+  let room = newLeft(); const fresh = [];
+  for (let i = 0; i < STAGES.length && room > 0; i++) {
+    if (!unlocked(i)) break;
+    const cs = inStage(i).filter(c => !st(c));
+    const letters = cs.filter(c => c.t === "l"), rest = shuffle(cs.filter(c => c.t !== "l"));
+    const take = letters.concat(rest).slice(0, room);
+    fresh.push(...take); room -= take.length;
+  }
+  queue = shuffle(due).concat(fresh); total = queue.length; flipped = false;
+}
+function buildDrill() { queue = shuffle(inStage(store.cat)); total = queue.length; flipped = false; }
+function grade(g) {
+  if (!flipped || !queue.length) return;
+  const c = queue.shift(), t = today();
+  let s = st(c);
+  if (!s) { s = {b: 0, d: t}; store.newOn[t] = newToday() + 1; }
+  if (g === 0) { s.b = 0; s.d = t; queue.splice(Math.min(queue.length, 3), 0, c); }
+  else if (g === 1) { s.b = Math.max(1, s.b); s.d = t + 1; }
+  else { s.b = Math.min(INT.length - 1, s.b + 1); s.d = t + INT[s.b]; }
+  store.c[c.id] = s; save(); flipped = false; paintStats(); card();
+}
+
+/* ---------- card ---------- */
+function card() {
+  const stg = $("stage"); stg.className = "wrap stage";
+  if (!queue.length) {
+    const cur = current();
+    const nextDue = CARDS.filter(c => st(c)).map(c => st(c).d - today()).filter(n => n > 0).sort((a, b) => a - b)[0];
+    let msg;
+    if (store.mode === "drill") msg = `You went through every card in stage ${store.cat + 1}. Pick another stage or run it again.`;
+    else if (cur >= 0 && newLeft() > 0) msg = `This round is done. Press below to keep going with stage ${cur + 1}: ${esc(STAGES[cur][0])}.`;
+    else if (cur >= 0 && !unlocked(cur + 1) && cur + 1 < STAGES.length) msg = `Today's set is done.${nextDue ? " Next reviews are due " + inDays(nextDue) + "." : ""} Stage ${cur + 2} opens once 80% of stage ${cur + 1} has been answered Good or Hard.`;
+    else msg = `Today's set is done.${nextDue ? " Next reviews are due " + inDays(nextDue) + "." : ""} Coming back tomorrow beats cramming more now; raise "New per day" if you want extra.`;
+    stg.innerHTML = `<div class="done"><h2 class="kr">잘했어요!</h2><p>${msg}</p><button class="btn good" id="again">${store.mode === "drill" ? "Drill this stage again" : "Check for more cards"}</button></div>`;
+    $("again").onclick = () => { store.mode === "drill" ? buildDrill() : buildToday(); card(); };
+    return;
+  }
+  const c = queue[0], s = st(c), produce = c.t === "w" && s && s.b >= 2;
+  let front, back = "";
+  if (c.t === "s") {
+    const parts = c.s.split("___");
+    const blank = flipped ? `<span class="fill">${esc(c.kr)}</span>` : `<span class="gap">${esc(c.kr)}</span>`;
+    front = `<div class="ask">Fill the blank</div><div class="front sent kr">${esc(parts[0])}${blank}${esc(parts[1] || "")}</div><div class="gloss">${esc(c.en)}</div>`;
+    if (flipped && c.hook) back = `<div class="hook"><b>Why:</b> ${esc(c.hook)}</div>`;
+  } else if (c.t === "l") {
+    front = `<div class="ask">What sound does it make?</div><div class="front letter">${esc(c.kr)}</div>`;
+    if (flipped) back = `<div class="back">${esc(c.en)}</div>` + (c.hook ? `<div class="hook"><b>Hook:</b> ${esc(c.hook)}</div>` : "");
+  } else if (produce) {
+    front = `<div class="ask">Say it in Korean</div><div class="front en">${esc(c.en)}</div>`;
+    if (flipped) back = `<div class="back kr">${esc(c.kr)}</div>` + (c.hook ? `<div class="hook"><b>Hook:</b> ${esc(c.hook)}</div>` : "");
+  } else {
+    front = `<div class="ask">${c.kr.includes("·") ? "How do these sound?" : "What does it mean?"}</div><div class="front kr">${esc(c.kr)}</div>`;
+    if (flipped) back = `<div class="back">${esc(c.en)}</div>` + (c.hook ? `<div class="hook"><b>Hook:</b> ${esc(c.hook)}</div>` : "");
+  }
+  const left = new Set(queue.map(x => x.id)).size;
+  const nb = s ? Math.min(INT.length - 1, s.b + 1) : 1;
+  stg.innerHTML = `
+  <div class="card" id="card" role="button" tabindex="0" aria-label="Flip card">
+    <span class="tag">${srcTag(c)}<span>${c.stage + 1}. ${esc(STAGES[c.stage][0])}${s ? "" : " · new"}</span></span>
+    <span class="cnt">${left}/${total}</span>
+    <div>${front}${back}</div>
+    ${flipped ? "" : '<span class="hint">Answer in your head or out loud, then tap or press Space</span>'}
+    ${c.t !== "l" && (!produce || flipped) ? `<button class="say" id="say" aria-label="Hear it">${SPK}</button>` : ""}
+    ${flipped && c.t !== "l" ? `<a class="nv" id="nv" href="${naver(clean(c.t === "s" ? c.s.replace("___", c.kr) : c.kr.split("·")[0]))}" target="_blank" rel="noopener">Naver ↗</a>` : ""}
+  </div>
+  <div class="acts">${flipped
+    ? `<button class="btn again" id="g0">Again<small>missed · soon · 1</small></button>
+       <button class="btn hard" id="g1">Hard<small>tomorrow · 2</small></button>
+       <button class="btn good" id="g2">Good<small>${inDays(INT[nb])} · 3</small></button>`
+    : `<button class="btn flip" id="bFlip">Show answer<small>Space</small></button>`}</div>
+  <p class="note">Be honest: a long hesitation is Hard. A card counts as learned after three Good answers on different days.</p>`;
+  $("card").onclick = e => { if (e.target.closest("#say,#nv")) return; flip(); };
+  if ($("bFlip")) $("bFlip").onclick = flip;
+  [0, 1, 2].forEach(g => { if ($("g" + g)) $("g" + g).onclick = () => grade(g); });
+  if ($("say")) $("say").onclick = e => { e.stopPropagation(); say(c.t === "s" ? c.s.replace("___", c.kr) : c.kr.replace(/·/g, ",")); };
+}
+function flip() { if (!queue.length) return; flipped = !flipped; card(); if ($("card")) $("card").focus({preventScroll: true}); }
+
+/* ---------- path ---------- */
+function path() {
+  const stg = $("stage"); stg.className = "wrap stage";
+  const cur = current();
+  stg.innerHTML = `<p class="legend"><span>Each stage opens when 80% of the one before has been answered Good or Hard at least once.</span><span><span class="src">Textbook</span> <span class="src nb">Your notes</span></span></p>
+  <ol class="path">${STAGES.map(([name, desc], i) => {
+    const cs = inStage(i), n = cs.length, l = cs.filter(learned).length, g = cs.filter(gotOnce).length, nbN = cs.filter(c => c.nb).length;
+    const open = unlocked(i), done = l === n;
+    const cls = done ? "done" : i === cur ? "cur" : open ? "on" : "locked";
+    const status = done ? "Learned" : !open ? "Locked" : i === cur ? "Current stage" : g ? "In review" : "Open";
+    return `<li class="step ${cls}">
+      <span class="num">${done ? "✓" : i + 1}</span>
+      <div><h3>${esc(name)}</h3><p>${esc(desc)}</p>
+        <div class="pbar" aria-label="${l} of ${n} learned"><i class="l" style="width:${100 * l / n}%"></i><i class="s" style="width:${100 * (g - Math.min(g, l)) / n}%"></i></div>
+        <div class="meta"><span>${status}</span><span>${l}/${n} learned</span><span>${g}/${n} answered</span>${nbN ? `<span>${nbN} from your notes</span>` : ""}</div></div>
+      ${open ? `<button class="go" data-drill="${i}">Drill</button>` : `<button class="go" data-open="${i}">Unlock early</button>`}
+    </li>`;
+  }).join("")}</ol>`;
+  stg.querySelectorAll("[data-drill]").forEach(b => b.onclick = () => { store.cat = +b.dataset.drill; setMode("drill"); });
+  stg.querySelectorAll("[data-open]").forEach(b => b.onclick = () => { const i = +b.dataset.open; for (let k = 1; k <= i; k++) if (!store.open.includes(k)) store.open.push(k); save(); paintStats(); path(); });
+}
+
+/* ---------- list ---------- */
+let q = "";
+function list() {
+  const stg = $("stage"); stg.className = "wrap stage list";
+  const idx = store.cat < 0 ? STAGES.map((_, i) => i) : [store.cat];
+  const t = q.trim().toLowerCase();
+  const tag = c => { const s = st(c); if (!s) return '<span class="s">new</span>'; if (s.b >= 3) return `<span class="s l">✓ ${inDays(s.d - today())}</span>`; return `<span class="s">review ${inDays(s.d - today())}</span>`; };
+  const body = idx.map(i => {
+    const cs = inStage(i).filter(c => !t || (c.s || "").includes(t) || c.kr.includes(t) || c.en.toLowerCase().includes(t));
+    if (!cs.length) return "";
+    return `<h3>${i + 1}. ${esc(STAGES[i][0])} · ${cs.length}</h3><div class="grid">${cs.map(c => `<div class="row"><span class="w kr">${esc(c.t === "s" ? c.s.replace("___", c.kr) : c.kr)}</span><span class="m">${esc(c.en)}</span>${tag(c)}<span class="h">${srcTag(c)} ${esc(c.hook)}</span></div>`).join("")}</div>`;
+  }).join("");
+  const had = document.activeElement && document.activeElement.id === "find";
+  stg.innerHTML = `<input class="find" id="find" type="search" placeholder="Search Korean or English" value="${esc(q)}" aria-label="Search">${body || '<p class="note" style="text-align:left;margin-left:0">No cards match.</p>'}<button class="reset" id="reset">Reset all progress</button><p class="note" style="text-align:left;margin-left:0">Progress is saved in this browser only.</p>`;
+  const f = $("find"); f.oninput = () => { q = f.value; list(); };
+  if (had) { f.focus(); f.setSelectionRange(f.value.length, f.value.length); }
+  let armed = false;
+  $("reset").onclick = e => {
+    if (!armed) { armed = true; e.target.textContent = "Tap again to erase all progress"; return; }
+    store.c = {}; store.newOn = {}; store.open = []; save(); paintStats(); paintChips(); list();
+  };
+}
+
+function render() {
+  setPressed(); paintChips();
+  if (store.mode === "list") list(); else if (store.mode === "path") path(); else card();
+}
+function setMode(m) {
+  store.mode = m;
+  if (m === "drill" && (store.cat < 0 || !unlocked(store.cat))) store.cat = Math.max(0, current());
+  save();
+  if (m === "today") buildToday(); else if (m === "drill") buildDrill();
+  render();
+}
+
+$("chips").onclick = e => {
+  const b = e.target.closest(".chip"); if (!b || b.disabled) return;
+  store.cat = +b.dataset.cat; save();
+  if (store.mode === "drill") buildDrill();
+  render();
+};
+$("mToday").onclick = () => setMode("today");
+$("mPath").onclick = () => setMode("path");
+$("mDrill").onclick = () => setMode("drill");
+$("mList").onclick = () => setMode("list");
+$("newPer").onchange = e => { store.newPer = +e.target.value; save(); paintStats(); if (store.mode === "today") { buildToday(); render(); } };
+
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT" || store.mode === "list" || store.mode === "path") return;
+  if (e.key === " " || e.key === "Enter") { if (e.target.tagName === "BUTTON" && e.target.id !== "card") return; e.preventDefault(); if (!flipped) flip(); }
+  else if (flipped && /^[123]$/.test(e.key)) grade(+e.key - 1);
+});
+
+if (!["today","path","drill","list"].includes(store.mode)) store.mode = "today";
+paintStats();
+if (store.mode === "drill") buildDrill(); else if (store.mode === "today") buildToday();
+render();
+}
+</script>
+</body>
+</html>
