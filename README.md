@@ -2,7 +2,7 @@
 
 A single-page flashcard trainer for beginner Korean. It follows *Sejong Korean 1A* from the Hangeul introduction to Unit 3, and it also includes words from my own class notes.
 
-**Live version:** `https://<your-username>.github.io/korean-1a-word-deck/` (this works once GitHub Pages is turned on, see below)
+**Live version:** `https://zh9muting.github.io/korean-1a-word-deck/` (this works once GitHub Pages is turned on, see below)
 
 ## What it does
 
@@ -24,11 +24,11 @@ There's no build step and nothing to install. Open `index.html` in a browser.
 1. Create a new **public** repository on GitHub named `korean-1a-word-deck`, and leave it empty.
 2. Push this folder to it (see the commands below), or upload `index.html`, `README.md` and `LICENSE` in the browser using **Add file → Upload files**.
 3. In the repository, go to **Settings → Pages → Build and deployment**, set **Source: Deploy from a branch**, and choose **Branch: `main` / root**. Then save.
-4. After a minute or two, the site is live at `https://<your-username>.github.io/korean-1a-word-deck/`.
+4. After a minute or two, the site is live at `https://zh9muting.github.io/korean-1a-word-deck/`.
 
 ```bash
 cd korean-1a-word-deck
-git remote add origin https://github.com/<your-username>/korean-1a-word-deck.git
+git remote add origin https://github.com/zh9muting/korean-1a-word-deck.git
 git branch -M main
 git push -u origin main
 ```
