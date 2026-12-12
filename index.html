@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Korean 1A Word Deck</title>
-<meta name="claude:search" content="A step-by-step spaced-repetition trainer for beginner Korean from Sejong Korean 1A (Hangeul intro to unit 3) plus class notes. It starts with the Hangeul letters, then words built from those letters, then greetings and units 1 to 3, unlocking each stage as the last is learned; every card is marked Textbook or Your notes. You recall first, flip, then grade Again, Hard or Good, with memory hooks and fill-in-the-blank sentences. Several learners can study side by side in separate tabs, each with their own saved progress. Looks like a white study card on Korean manuscript grid paper under a deep blue band with a ladder of stages.">
+<meta name="claude:search" content="A step-by-step spaced-repetition trainer for beginner Korean from Sejong Korean 1A (Hangeul intro to unit 3) plus class notes. It starts with the Hangeul letters, then words built from those letters, then greetings and units 1 to 3, unlocking each stage as the last is learned; every card is marked Textbook or Your notes. You recall first, flip, then grade Again, Hard or Good, with memory hooks and fill-in-the-blank sentences. An Exam prep mode mixes days of the week, months, numbers, phone numbers, places, food, grammar sentences and O/X true-or-false cards. Several learners can study side by side in separate tabs, each with their own saved progress. Looks like a white study card on Korean manuscript grid paper under a deep blue band with a ladder of stages.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap">
 <style>
@@ -64,6 +64,13 @@ button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-v
 .chip small{color:var(--mute);margin-left:4px;font-variant-numeric:tabular-nums}
 .chip[aria-pressed=true]{border-color:var(--blue);background:var(--soft);color:var(--blue);font-weight:700}
 .chip:disabled{opacity:.45;cursor:default}
+.tab.exam{border-color:var(--red);color:var(--red);font-weight:700}
+.tab.exam[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.exbar{max-width:660px;margin:0 auto 12px;display:flex;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;font-size:14px;color:var(--mute);background:var(--warm);border-radius:12px;padding:10px 14px}
+.exbar b{color:var(--ink)}
+.ox{display:flex;justify-content:center;gap:18px;margin-top:6px}
+.ox span{font:700 clamp(54px,12vw,84px)/1 "Noto Sans KR",sans-serif}
+.ox .o{color:var(--ok)}.ox .x{color:var(--red)}
 @media(max-width:600px){.set{margin-left:0;width:100%}}
 .who{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:15px}
 .who label{font-weight:700}
@@ -90,6 +97,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-v
     <button class="tab" id="mPath" aria-pressed="false">Path</button>
     <button class="tab" id="mDrill" aria-pressed="false">Stage drill</button>
     <button class="tab" id="mList" aria-pressed="false">Word list</button>
+    <button class="tab exam" id="mExam" aria-pressed="false">⭐ Exam prep</button>
     <label class="set" for="newPer">New per day
       <select id="newPer"><option>10</option><option>15</option><option selected>20</option><option>30</option><option>50</option><option value="999">All</option></select>
     </label>
@@ -532,8 +540,69 @@ PC방|Internet café|
 *며칠|What date (day of month)|
 *몇 월|What month|
 *요일|Day of the week|
-*무슨 요일|What day of the week|`]
+*무슨 요일|What day of the week|`],
+["⭐ Final exam · Mon 14 Dec", "From the lecturer's announcement: days, months, numbers, phone numbers, dates and O/X checks", `*월요일|Monday|월 = moon
+*화요일|Tuesday|화 = fire
+*수요일|Wednesday|수 = water
+*목요일|Thursday|목 = tree / wood
+*금요일|Friday|금 = gold / metal
+*토요일|Saturday|토 = soil / earth
+*일요일|Sunday|일 = sun
+*평일|Weekday|
+*주말|Weekend|
+일월|January|
+이월|February|
+삼월|March|
+사월|April|
+오월|May|
+유월|June|Not 육월: the ㄱ drops
+칠월|July|
+팔월|August|
+구월|September|
+시월|October|Not 십월: the ㅂ drops
+십일월|November|
+십이월|December|
+*이백사십|240|이 + 백 + 사 + 십
+*십이|12|10 is just 십, not 일십
+*삼백십구|319|
+*구백십사|914|
+*오십팔|58|
+*육십칠|67|
+*백삼십|130|100 is just 백, not 일백
+*칠백오십|750|
+*이십오|25|
+*공일공에 일이일삼에 칠오공오|Phone number 010-1213-7505|Digit by digit; 0 = 공; say 에 at each dash
+*오늘은 십이월 십사일이에요.|Today is December 14.|
+*오늘은 월요일이에요.|Today is Monday.|
+*내일은 무슨 요일이에요?|What day of the week is tomorrow?|
+*생일이 언제예요?|When is your birthday?|
+*토요일하고 일요일은 주말이에요.|Saturday and Sunday are the weekend.|하고 = and`, "exam"]
 ];
+/* O/X cards for the exam: statement|O or X|why */
+const OX = `선생님는 한국 사람이에요.|X|선생님 ends in ㅁ → 선생님은.
+저는 회사원이에요.|O|회사원 ends in ㄴ → 이에요. Correct.
+친구은 요리사예요.|X|친구 ends in a vowel → 친구는.
+이름이 뭐예요?|O|이름 ends in ㅁ → 이름이. Correct.
+전화번호이 뭐예요?|X|번호 ends in a vowel → 전화번호가.
+저가 마리예요.|X|저 + 가 → 제가 마리예요.
+의사가 아니에요. 경찰이에요.|O|의사 ends in a vowel → 가 아니에요. Correct.
+학생가 아니에요.|X|학생 ends in ㅇ → 학생이 아니에요.
+저는 말레이시아 사람예요.|X|사람 ends in ㅁ → 사람이에요.
+커피가 아니에요. 주스예요.|O|Both end in a vowel → 가 아니에요 / 예요. Correct.
+수요일 = Wednesday|O|수요일 is Wednesday.
+목요일 = Friday|X|목요일 is Thursday; Friday is 금요일.
+유월 = June|O|육 + 월 → 유월.
+십월 = October|X|October is 시월.
+백삼십 = 1030|X|백삼십 = 130.
+이백사십 = 240|O|이백 (200) + 사십 (40).
+가방이 의자 앞에 있어요 = The bag is behind the chair.|X|앞 = in front; behind is 뒤.
+책이 책상 위에 있어요 = The book is on the desk.|O|위 = on / above.
+영화관 = cinema|O|영화 = movie + 관 = hall.
+과자 = fruit|X|과자 = snack; fruit is 과일.
+내일 = yesterday|X|내일 = tomorrow; yesterday is 어제.
+일본 사람 = Japanese|O|일본 = Japan.
+케냐 사람 = Canadian|X|케냐 사람 = Kenyan; Canadian is 캐나다 사람.
+수지 씨가 집에 없어요 = Suji is at home.|X|없어요 = is NOT there.`;
 
 /* sentences: text with ___|answer|English|why|stage index|* if notebook-only (order kept so saved progress still matches) */
 const SENT = `저는 학생___.|이에요|I am a student.|학생 ends in a consonant, so it takes 이에요.|8|
@@ -580,11 +649,19 @@ STAGES.forEach(([name, desc, lines], si) => {
     CARDS.push({id: "w:" + kr, t: letter ? "l" : "w", kr, en, hook: hook || "", stage: si, nb});
   }
 });
+OX.split("\n").forEach((line, i) => {
+  const [s, a, why] = line.split("|");
+  CARDS.push({id: "x:" + i, t: "x", s, kr: a, en: why, hook: "", stage: STAGES.length - 1, nb: false});
+});
 SENT.split("\n").forEach((line, i) => {
   const [s, a, en, note, stg, star] = line.split("|");
   CARDS.push({id: "s:" + i + ":" + a, t: "s", s, kr: a, en, hook: note || "", stage: +stg, nb: star === "*"});
 });
 
+const EXAM = STAGES.length - 1;
+const FOOD = new Set("오이 고구마 자두 조개 새우 우유 과자 토마토 포도 고추 찌개 수박 버섯 딸기 김 빵 밥 물 김치 불고기 비빔밥 나물 커피 주스 라면 과일 아이스크림 닭".split(" "));
+CARDS.forEach(c => { c.exam = c.stage >= 8 || FOOD.has(c.kr); });
+const examCards = () => CARDS.filter(c => c.exam);
 const INT = [0, 1, 3, 7, 14, 30, 60];
 const today = () => { const n = new Date(); return Math.round(Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) / 864e5); };
 const BASE = "k1a-srs-v2", PKEY = "k1a-learners";
@@ -601,7 +678,7 @@ function loadStore() {
   try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s && s.c) store = Object.assign(store, s); } catch (e) {}
   if (typeof store.cat !== "number" || store.cat < 0 || store.cat >= STAGES.length) store.cat = 0;
   if (!Array.isArray(store.open)) store.open = [];
-  if (!["today","path","drill","list"].includes(store.mode)) store.mode = "today";
+  if (!["today","path","drill","list","exam"].includes(store.mode)) store.mode = "today";
 }
 loadStore();
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} };
@@ -614,8 +691,8 @@ const newToday = () => store.newOn[today()] || 0;
 const newLeft = () => store.newPer >= 999 ? 99999 : Math.max(0, store.newPer - newToday());
 const inStage = i => CARDS.filter(c => c.stage === i);
 const stageGot = i => { const cs = inStage(i); return cs.filter(gotOnce).length / cs.length; };
-const unlocked = i => i === 0 || store.open.includes(i) || stageGot(i - 1) >= 0.8;
-const current = () => { for (let i = 0; i < STAGES.length; i++) if (unlocked(i) && inStage(i).some(c => !st(c))) return i; return -1; };
+const unlocked = i => i === 0 || i === EXAM || store.open.includes(i) || stageGot(i - 1) >= 0.8;
+const current = () => { for (let i = 0; i < EXAM; i++) if (unlocked(i) && inStage(i).some(c => !st(c))) return i; return -1; };
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
@@ -672,7 +749,7 @@ function paintChips() {
   }).join("");
 }
 function setPressed() {
-  for (const [id, m] of [["mToday","today"],["mPath","path"],["mDrill","drill"],["mList","list"]]) $(id).setAttribute("aria-pressed", store.mode === m);
+  for (const [id, m] of [["mToday","today"],["mPath","path"],["mDrill","drill"],["mList","list"],["mExam","exam"]]) $(id).setAttribute("aria-pressed", store.mode === m);
   $("newPer").value = String(store.newPer);
 }
 
@@ -681,7 +758,7 @@ let queue = [], flipped = false, total = 0;
 function buildToday() {
   const due = CARDS.filter(isDue);
   let room = newLeft(); const fresh = [];
-  for (let i = 0; i < STAGES.length && room > 0; i++) {
+  for (let i = 0; i < EXAM && room > 0; i++) {
     if (!unlocked(i)) break;
     const cs = inStage(i).filter(c => !st(c));
     const letters = cs.filter(c => c.t === "l"), rest = shuffle(cs.filter(c => c.t !== "l"));
@@ -689,6 +766,12 @@ function buildToday() {
     fresh.push(...take); room -= take.length;
   }
   queue = shuffle(due).concat(fresh); total = queue.length; flipped = false;
+}
+function buildExam() {
+  const cs = examCards();
+  const weak = shuffle(cs.filter(c => !st(c) || st(c).b < 2 || isDue(c)));
+  const strong = shuffle(cs.filter(c => !weak.includes(c)));
+  queue = weak.concat(strong); total = queue.length; flipped = false;
 }
 function buildDrill() { queue = shuffle(inStage(store.cat)); total = queue.length; flipped = false; }
 function grade(g) {
@@ -709,17 +792,21 @@ function card() {
     const cur = current();
     const nextDue = CARDS.filter(c => st(c)).map(c => st(c).d - today()).filter(n => n > 0).sort((a, b) => a - b)[0];
     let msg;
-    if (store.mode === "drill") msg = `You went through every card in stage ${store.cat + 1}. Pick another stage or run it again.`;
+    if (store.mode === "exam") msg = `You went through the whole exam set. Run it again: cards you found hard come first.`;
+    else if (store.mode === "drill") msg = `You went through every card in stage ${store.cat + 1}. Pick another stage or run it again.`;
     else if (cur >= 0 && newLeft() > 0) msg = `This round is done. Press below to keep going with stage ${cur + 1}: ${esc(STAGES[cur][0])}.`;
     else if (cur >= 0 && !unlocked(cur + 1) && cur + 1 < STAGES.length) msg = `Today's set is done.${nextDue ? " Next reviews are due " + inDays(nextDue) + "." : ""} Stage ${cur + 2} opens once 80% of stage ${cur + 1} has been answered Good or Hard.`;
     else msg = `Today's set is done.${nextDue ? " Next reviews are due " + inDays(nextDue) + "." : ""} Coming back tomorrow beats cramming more now; raise "New per day" if you want extra.`;
-    stg.innerHTML = `<div class="done"><h2 class="kr">잘했어요!</h2><p>${msg}</p><button class="btn good" id="again">${store.mode === "drill" ? "Drill this stage again" : "Check for more cards"}</button></div>`;
-    $("again").onclick = () => { store.mode === "drill" ? buildDrill() : buildToday(); card(); };
+    stg.innerHTML = `<div class="done"><h2 class="kr">잘했어요!</h2><p>${msg}</p><button class="btn good" id="again">${store.mode === "exam" ? "Run the exam set again" : store.mode === "drill" ? "Drill this stage again" : "Check for more cards"}</button></div>`;
+    $("again").onclick = () => { store.mode === "exam" ? buildExam() : store.mode === "drill" ? buildDrill() : buildToday(); card(); };
     return;
   }
   const c = queue[0], s = st(c), produce = c.t === "w" && s && s.b >= 2;
   let front, back = "";
-  if (c.t === "s") {
+  if (c.t === "x") {
+    front = `<div class="ask">O (true) or X (false)?</div><div class="front sent kr">${esc(c.s)}</div>`;
+    if (flipped) back = `<div class="ox"><span class="${c.kr === "O" ? "o" : "x"}">${c.kr}</span></div><div class="hook"><b>Why:</b> ${esc(c.en)}</div>`;
+  } else if (c.t === "s") {
     const parts = c.s.split("___");
     const blank = flipped ? `<span class="fill">${esc(c.kr)}</span>` : `<span class="gap">${esc(c.kr)}</span>`;
     front = `<div class="ask">Fill the blank</div><div class="front sent kr">${esc(parts[0])}${blank}${esc(parts[1] || "")}</div><div class="gloss">${esc(c.en)}</div>`;
@@ -736,14 +823,16 @@ function card() {
   }
   const left = new Set(queue.map(x => x.id)).size;
   const nb = s ? Math.min(INT.length - 1, s.b + 1) : 1;
-  stg.innerHTML = `
+  const exs = examCards(), exL = exs.filter(learned).length, exG = exs.filter(gotOnce).length;
+  const exBar = store.mode === "exam" ? `<div class="exbar"><span><b>Final exam · Monday 14 Dec</b> · multiple choice + O/X</span><span>${exG}/${exs.length} answered · ${exL} learned</span></div>` : "";
+  stg.innerHTML = `${exBar}
   <div class="card" id="card" role="button" tabindex="0" aria-label="Flip card">
     <span class="tag">${srcTag(c)}<span>${c.stage + 1}. ${esc(STAGES[c.stage][0])}${s ? "" : " · new"}</span></span>
     <span class="cnt">${left}/${total}</span>
     <div>${front}${back}</div>
     ${flipped ? "" : '<span class="hint">Answer in your head or out loud, then tap or press Space</span>'}
-    ${c.t !== "l" && (!produce || flipped) ? `<button class="say" id="say" aria-label="Hear it">${SPK}</button>` : ""}
-    ${flipped && c.t !== "l" ? `<a class="nv" id="nv" href="${naver(clean(c.t === "s" ? c.s.replace("___", c.kr) : c.kr.split("·")[0]))}" target="_blank" rel="noopener">Naver ↗</a>` : ""}
+    ${c.t !== "l" && c.t !== "x" && (!produce || flipped) ? `<button class="say" id="say" aria-label="Hear it">${SPK}</button>` : ""}
+    ${flipped && c.t !== "l" && c.t !== "x" ? `<a class="nv" id="nv" href="${naver(clean(c.t === "s" ? c.s.replace("___", c.kr) : c.kr.split("·")[0]))}" target="_blank" rel="noopener">Naver ↗</a>` : ""}
   </div>
   <div class="acts">${flipped
     ? `<button class="btn again" id="g0">Again<small>missed · soon · 1</small></button>
@@ -790,7 +879,7 @@ function list() {
   const body = idx.map(i => {
     const cs = inStage(i).filter(c => !t || (c.s || "").includes(t) || c.kr.includes(t) || c.en.toLowerCase().includes(t));
     if (!cs.length) return "";
-    return `<h3>${i + 1}. ${esc(STAGES[i][0])} · ${cs.length}</h3><div class="grid">${cs.map(c => `<div class="row"><span class="w kr">${esc(c.t === "s" ? c.s.replace("___", c.kr) : c.kr)}</span><span class="m">${esc(c.en)}</span>${tag(c)}<span class="h">${srcTag(c)} ${esc(c.hook)}</span></div>`).join("")}</div>`;
+    return `<h3>${i + 1}. ${esc(STAGES[i][0])} · ${cs.length}</h3><div class="grid">${cs.map(c => `<div class="row"><span class="w kr">${esc(c.t === "s" ? c.s.replace("___", c.kr) : c.t === "x" ? c.s + " → " + c.kr : c.kr)}</span><span class="m">${esc(c.en)}</span>${tag(c)}<span class="h">${srcTag(c)} ${esc(c.hook)}</span></div>`).join("")}</div>`;
   }).join("");
   const had = document.activeElement && document.activeElement.id === "find";
   stg.innerHTML = `<input class="find" id="find" type="search" placeholder="Search Korean or English" value="${esc(q)}" aria-label="Search">${body || '<p class="note" style="text-align:left;margin-left:0">No cards match.</p>'}<button class="reset" id="reset">Reset all progress</button><p class="note" style="text-align:left;margin-left:0">Progress is saved in this browser only.</p>`;
@@ -811,7 +900,7 @@ function setMode(m) {
   store.mode = m;
   if (m === "drill" && (store.cat < 0 || !unlocked(store.cat))) store.cat = Math.max(0, current());
   save();
-  if (m === "today") buildToday(); else if (m === "drill") buildDrill();
+  if (m === "today") buildToday(); else if (m === "drill") buildDrill(); else if (m === "exam") buildExam();
   render();
 }
 
@@ -825,6 +914,7 @@ $("mToday").onclick = () => setMode("today");
 $("mPath").onclick = () => setMode("path");
 $("mDrill").onclick = () => setMode("drill");
 $("mList").onclick = () => setMode("list");
+$("mExam").onclick = () => setMode("exam");
 $("newPer").onchange = e => { store.newPer = +e.target.value; save(); paintStats(); if (store.mode === "today") { buildToday(); render(); } };
 
 document.addEventListener("keydown", e => {
@@ -848,7 +938,7 @@ function start() {
     $("stage").querySelectorAll("[data-who]").forEach(b => b.onclick = () => switchTo(b.dataset.who));
     return;
   }
-  if (store.mode === "drill") buildDrill(); else if (store.mode === "today") buildToday();
+  if (store.mode === "drill") buildDrill(); else if (store.mode === "today") buildToday(); else if (store.mode === "exam") buildExam();
   render();
 }
 function switchTo(n) {
